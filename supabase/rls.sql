@@ -280,7 +280,7 @@ as $$
     coalesce(sum(case when tp.completed then pb.points else 0 end), 0)
   from clans c
   left join tile_progress tp on tp.clan_id = c.id
-  left join tiles t on t.id = tp.tile_id
+  left join tiles t on t.id = tp.tile_id and t.event_id = p_event_id
   left join point_brackets pb on pb.id = t.bracket_id
   where c.event_id = p_event_id
     and (current_is_dev() or p_event_id = current_event_id())
