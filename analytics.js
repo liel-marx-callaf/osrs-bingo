@@ -49,6 +49,7 @@ export function computeBoardSummary(tiles, progressByTileId) {
 // original completion time is lost. Acceptable for a first version of this.
 export function computePointsOverTime(tiles, progressRows, startTimeUtc) {
   const pointsByTileId = Object.fromEntries(tiles.map((t) => [t.id, t.point_brackets.points]));
+  const startMs = new Date(startTimeUtc).getTime();
 
   const completions = progressRows
     .filter((p) => p.completed && p.completedAt)
@@ -59,7 +60,11 @@ export function computePointsOverTime(tiles, progressRows, startTimeUtc) {
   const series = [{ time: startTimeUtc, cumulativePoints: 0 }];
   for (const { time, points } of completions) {
     cumulative += points;
-    series.push({ time, cumulativePoints: cumulative });
+    // A completion logged before the event's official start (e.g. testing
+    // ahead of time) would otherwise plot left of the chart's start-time
+    // axis line — clamp its charted time forward to the start instead.
+    const chartedTime = new Date(time).getTime() < startMs ? startTimeUtc : time;
+    series.push({ time: chartedTime, cumulativePoints: cumulative });
   }
   return series;
 }

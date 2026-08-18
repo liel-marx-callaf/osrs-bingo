@@ -129,4 +129,19 @@ describe("computePointsOverTime", () => {
       { time: "2026-07-11T09:00:00.000Z", cumulativePoints: 25 },
     ]);
   });
+
+  it("clamps a completion that happened before the event start to the start time", () => {
+    const progressRows = [
+      { tileId: "tile-1", completed: true, completedAt: "2026-07-09T12:00:00.000Z" },
+      { tileId: "tile-3", completed: true, completedAt: "2026-07-11T09:00:00.000Z" },
+    ];
+
+    const result = computePointsOverTime(tiles, progressRows, "2026-07-10T00:00:00.000Z");
+
+    expect(result).toEqual([
+      { time: "2026-07-10T00:00:00.000Z", cumulativePoints: 0 },
+      { time: "2026-07-10T00:00:00.000Z", cumulativePoints: 5 },
+      { time: "2026-07-11T09:00:00.000Z", cumulativePoints: 25 },
+    ]);
+  });
 });
